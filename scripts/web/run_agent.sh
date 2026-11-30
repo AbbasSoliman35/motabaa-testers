@@ -8,6 +8,8 @@ mkdir -p "results/$PERSONA"
 LOG="${RUNNER_TEMP:-/tmp}/browser-$PERSONA.log"
 python3 scripts/web/browser.py serve > "$LOG" 2>&1 &
 BROWSER=$!
+# The browser has its copy of the basic-auth login: the agent's process never gets it
+unset WEB_BASIC_USER WEB_BASIC_PASS
 # However the script ends: close the browser (writes the video, if any), free the port
 stop_browser() {
   python3 scripts/web/browser.py stop >/dev/null 2>&1

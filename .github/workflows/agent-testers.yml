@@ -542,6 +542,9 @@ jobs:
           MODEL: ${{ inputs.model }}
           LLM_BASE_URL: ${{ inputs.llm_base_url }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          # Staging's basic-auth login, only for that exact address (browser.py limits it to its origin)
+          WEB_BASIC_USER: ${{ inputs.web_url == 'https://staging.getmotabaa.com' && secrets.STAGING_BASIC_USER || '' }}
+          WEB_BASIC_PASS: ${{ inputs.web_url == 'https://staging.getmotabaa.com' && secrets.STAGING_BASIC_PASS || '' }}
           BLOCK_HOSTS: ${{ inputs.block_hosts }}
           RECORD_VIDEO: ${{ inputs.record_video }}
         run: bash scripts/web/run_agent.sh

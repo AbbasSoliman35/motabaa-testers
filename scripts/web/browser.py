@@ -9,7 +9,8 @@ On iPhones (WebKit) Playwright has no touch scroll: scroll and swipe move what a
 from the element under it (touch-action respected), with script (scripts/web/page_js.py).
 Env for serve: WEB_URL, WEB_DEVICE (a Playwright device name: iPhones run on WebKit, Android
 phones on Chromium), LOCALE, GEO "lat,lon", THEME, REDUCE_MOTION, INCREASE_CONTRAST,
-BLOCK_HOSTS, RECORD_VIDEO, PERSONA. WEB_PORT (default 9333) for both sides.
+BLOCK_HOSTS, RECORD_VIDEO, PERSONA, WEB_BASIC_USER + WEB_BASIC_PASS (HTTP basic auth, WEB_URL's
+origin only). WEB_PORT (default 9333) for both sides.
 Requests and WebSockets to BLOCK_HOSTS are aborted; a link that tried to open one is reported with
 its URL. Playwright routes only see the first URL of a redirect: the workflow also blocks the hosts
 in /etc/hosts and the firewall.
@@ -90,6 +91,14 @@ class Browser:
             geolocation={"latitude": float(lat), "longitude": float(lon)},
             permissions=["geolocation"],
         )
+        # HTTP basic auth of a gated site (staging): sent only to WEB_URL's own origin, never to another host
+        if env.get("WEB_BASIC_USER") and env.get("WEB_BASIC_PASS"):
+            home = urlsplit(env["WEB_URL"])
+            opts["http_credentials"] = {
+                "username": env["WEB_BASIC_USER"],
+                "password": env["WEB_BASIC_PASS"],
+                "origin": f"{home.scheme}://{home.netloc}",
+            }
         if env.get("RECORD_VIDEO") == "true":
             opts.update(
                 record_video_dir=f"results/{env.get('PERSONA', 'web')}/video", record_video_size=device["viewport"]
